@@ -18,11 +18,9 @@ const buf = readFileSync(inDir + '/' + name);
 const len = buf.length;
 
 const val = new Int8Array(256).fill(-1);
-const up = new Uint8Array(256);
-for (let b = 0; b < 256; b++) up[b] = b;
 for (let b = 48; b <= 57; b++) val[b] = b - 48;
 for (let b = 65; b <= 90; b++) val[b] = b - 55;
-for (let b = 97; b <= 122; b++) { val[b] = b - 87; up[b] = b - 32; }
+for (let b = 97; b <= 122; b++) val[b] = b - 87;
 const POW10 = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000];
 
 let out = Buffer.allocUnsafe(len + 11);
@@ -40,8 +38,8 @@ for (let i = 0; i < len; i++) {
     const v = val[b];
     if (pos < 2) {
       if (v < 10) bad = 1;
-      else if (pos === 0) cc0 = up[b];
-      else cc1 = up[b];
+      else if (pos === 0) cc0 = b & 223; // upper-case the letter
+      else cc1 = b & 223;
       if (bad) cc0 = cc1 = 88;
     } else if (pos < 4) {
       if (v < 0 || v > 9) bad = 1; // check digits
